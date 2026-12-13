@@ -150,7 +150,7 @@ abstract class AbstractModel implements ModelInterface
                     return $item instanceof ItemModelInterface;
                 })
             );
-            self::$isImportedDirty = true;
+            $this->isImportedDirty = true;
         }
 
         // Veri içe aktarılmadıysa yapılacak işlemler

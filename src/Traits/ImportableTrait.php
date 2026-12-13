@@ -11,17 +11,17 @@ trait ImportableTrait
     /**
      * @var boolean
      */
-    public static bool $isImported = false;
+    protected bool $isImported = false;
 
     /**
      * @var boolean
      */
-    public static bool $isImportedDirty = false;
+    protected bool $isImportedDirty = false;
 
     /**
      * @var boolean
      */
-    public static bool $isImportedSafe = false;
+    protected bool $isImportedSafe = false;
 
     /**
      * modelMap
@@ -65,8 +65,7 @@ trait ImportableTrait
      */
     public static function importFromApi(array $data)
     {
-        static::$isImportedSafe = true;
-        return self::import($data);
+        return self::newImported($data, true);
     }
 
     /**
@@ -76,8 +75,23 @@ trait ImportableTrait
      */
     public static function import(array $data)
     {
-        static::$isImported = true;
-        return new (get_called_class())(...self::modelMap($data));
+        return self::newImported($data, false);
+    }
+
+    /**
+     * newImported
+     * kurucu metot içe aktarma durumuna baktığından, durum kurucudan önce nesneye yazılır.
+     *
+     * @param array   $data
+     * @param boolean $safe
+     */
+    private static function newImported(array $data, bool $safe): static
+    {
+        $model = (new \ReflectionClass(static::class))->newInstanceWithoutConstructor();
+        $model->isImported     = true;
+        $model->isImportedSafe = $safe;
+        $model->__construct(...self::modelMap($data));
+        return $model;
     }
 
     /**
@@ -87,7 +101,7 @@ trait ImportableTrait
      */
     public function isImported(): bool
     {
-        return self::$isImported;
+        return $this->isImported;
     }
 
     /**
@@ -97,7 +111,7 @@ trait ImportableTrait
      */
     public function isImportedDirty(): bool
     {
-        return self::$isImported && self::$isImportedDirty;
+        return $this->isImported && $this->isImportedDirty;
     }
 
     /**
@@ -107,7 +121,7 @@ trait ImportableTrait
      */
     public function isImportedClean(): bool
     {
-        return self::$isImported && !self::$isImportedDirty;
+        return $this->isImported && !$this->isImportedDirty;
     }
 
     /**
@@ -117,7 +131,7 @@ trait ImportableTrait
      */
     public function isImportedFromModel(): bool
     {
-        return self::$isImported && !self::$isImportedSafe;
+        return $this->isImported && !$this->isImportedSafe;
     }
 
     /**
@@ -127,6 +141,6 @@ trait ImportableTrait
      */
     public function isImportedSafe(): bool
     {
-        return self::$isImportedSafe;
+        return $this->isImportedSafe;
     }
 }
