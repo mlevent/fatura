@@ -88,6 +88,23 @@ class ModelTest extends TestCase
         $this->assertEquals($invoice['odenecekTutar'],            266.68);
     }
 
+    public function testImportDoesNotAffectNewInvoices()
+    {
+        $item    = ['malHizmet' => '', 'miktar' => 2, 'birimFiyat' => 100, 'kdvOrani' => 20];
+        $info    = ['vknTckn' => '', 'tarih' => '01/01/2026', 'saat' => '10:00:00'];
+        $create  = fn () => (new InvoiceModel(...$info, malHizmetListe: [$item]))->export();
+        $addItem = fn () => (new InvoiceModel(...$info))->addItem(new InvoiceItemModel(...$item))->export();
+
+        $expected = $create();
+        $this->assertEquals(240, $expected['odenecekTutar']);
+
+        foreach (['import', 'importFromApi'] as $import) {
+            $this->assertEquals($expected, InvoiceModel::$import($expected)->export());
+            $this->assertEquals($expected, $create());
+            $this->assertEquals($expected, $addItem());
+        }
+    }
+
     public function testProducerReceipt()
     {
         $invoice = ProducerReceiptModel::new(
